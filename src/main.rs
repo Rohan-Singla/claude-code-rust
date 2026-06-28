@@ -1,18 +1,16 @@
 use async_openai::{Client, config::OpenAIConfig};
-use clap::Parser;
+use clap::{Arg, Command};
 use serde_json::{Value, json};
 use std::{env, process};
 
-#[derive(Parser)]
-#[command(author, version, about)]
-struct Args {
-    #[arg(short = 'p', long)]
-    prompt: String,
-}
-
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let args = Args::parse();
+    let matches = Command::new("claude_code")
+        .about("claude code in rust")
+        .arg(Arg::new("prompt").short('p').long("prompt").required(true))
+        .get_matches();
+
+    let prompt = matches.get_one::<String>("prompt").unwrap();
 
     let base_url = env::var("OPENROUTER_BASE_URL")
         .unwrap_or_else(|_| "https://openrouter.ai/api/v1".to_string());
@@ -29,7 +27,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let client = Client::with_config(config);
     let mut messages: Vec<Value> = vec![json!(
      {   "role" : "user",
-        "content" : args.prompt}
+        "content" : prompt}
     )];
 
     loop {
