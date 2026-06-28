@@ -18,20 +18,13 @@ Available tools:
 | `Write` | Write content to a file |
 | `Bash` | Run a shell command and capture output |
 
-## Setup
-
-Set these environment variables:
-
-```
-OPENROUTER_API_KEY=<your-api-key>
-OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
-```
-
 ## Usage
 
 ```sh
-cargo run -- --prompt "Explain what src/main.rs does"
+OPENROUTER_API_KEY=<your-api-key> cargo run -- --prompt "Explain what src/main.rs does"
 ```
+
+`OPENROUTER_BASE_URL` defaults to `https://openrouter.ai/api/v1` if not set.
 
 ## Tech Stack
 
