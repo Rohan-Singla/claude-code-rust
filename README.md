@@ -1,35 +1,73 @@
 [![progress-banner](https://backend.codecrafters.io/progress/claude-code/46ccca8a-51a0-403b-8c44-db3f8f456368)](https://app.codecrafters.io/users/Rohan-Singla?r=2qF)
 
-This is a starting point for Rust solutions to the
-["Build Your own Claude Code" Challenge](https://codecrafters.io/challenges/claude-code).
+> Built as part of the [CodeCrafters "Build Your Own Claude Code" Challenge](https://codecrafters.io/challenges/claude-code).
 
-Claude Code is an AI coding assistant that uses Large Language Models (LLMs) to
-understand code and perform actions through tool calls. In this challenge,
-you'll build your own Claude Code from scratch by implementing an LLM-powered
-coding assistant.
+# Build Your Own Claude Code (Rust)
 
-Along the way you'll learn about HTTP RESTful APIs, OpenAI-compatible tool
-calling, agent loop, and how to integrate multiple tools into an AI assistant.
+A Rust implementation of an AI coding assistant — a command-line agent that takes a natural language prompt and uses an LLM (via an OpenAI-compatible API) to reason about and act on your codebase.
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## What This Project Does
 
-# Passing the first stage
+The agent runs an **agent loop** — repeatedly calling the model, executing tool calls the model requests, and feeding results back — until the model produces a final text response.
 
-The entry point for your `claude-code` implementation is in `src/main.rs`. Study
-and uncomment the relevant code, and submit to pass the first stage:
+The agent has three built-in tools it can invoke:
+
+| Tool | Description |
+|------|-------------|
+| `Read` | Read the contents of a file from disk |
+| `Write` | Write content to a file |
+| `Bash` | Execute an arbitrary shell command and capture output |
+
+## Tech Stack
+
+- **Rust** (edition 2024, rust-version 1.96)
+- **[tokio](https://tokio.rs/)** — async runtime
+- **[async-openai](https://github.com/64bit/async-openai)** — OpenAI-compatible API client (using `byot` / bring-your-own-types for raw JSON control)
+- **[clap](https://docs.rs/clap)** — CLI argument parsing (builder API)
+- **[serde_json](https://docs.rs/serde_json)** — JSON serialization
+
+## Usage
+
+### Prerequisites
+
+Set the following environment variables:
 
 ```sh
-codecrafters submit
+export OPENROUTER_API_KEY=<your-api-key>
+export OPENROUTER_BASE_URL=https://openrouter.ai/api/v1  # optional, this is the default
 ```
 
-# Stage 2 & beyond
+### Run
 
-Note: This section is for stages 2 and beyond.
+```sh
+cargo build
+./target/debug/codecrafters-claude-code --prompt "Explain what src/main.rs does"
+```
 
-1. Ensure you have `cargo (1.96)` installed locally.
-2. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main.rs`. This command compiles your Rust project, so it might be slow
-   the first time you run it. Subsequent runs will be fast.
-3. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+Or use the convenience script (builds automatically):
+
+```sh
+./your_program.sh --prompt "Add a hello world function to src/main.rs"
+```
+
+### CLI Flags
+
+| Flag | Short | Required | Description |
+|------|-------|----------|-------------|
+| `--prompt` | `-p` | Yes | The task or question to send to the AI agent |
+
+## How It Works
+
+1. The user's prompt is sent to the model as the first message.
+2. The model responds — either with a final answer or with one or more tool calls.
+3. If the model calls a tool (`Read`, `Write`, or `Bash`), the agent executes it and appends the result to the message history.
+4. Steps 2–3 repeat until the model returns a plain text response, which is printed to stdout.
+
+## Project Structure
+
+```
+src/
+  main.rs        # Agent loop, tool dispatch, CLI entry point
+Cargo.toml       # Dependencies
+your_program.sh  # Convenience script to build and run
+```
